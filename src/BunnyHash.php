@@ -2,7 +2,10 @@
 
 namespace Aoaite\BunnyHash;
 
+use Aoaite\BaseEncoders\Exceptions\InvalidInputException;
 use Aoaite\BaseEncoders\FixedLenghtEncoder;
+use Aoaite\BaseEncoders\Symbol;
+use Aoaite\BunnyHash\Exceptions\InvalidHashException;
 use ArithmeticError;
 
 class BunnyHash
@@ -16,6 +19,14 @@ class BunnyHash
 
         if ($this->offset == null) {
             $this->offset = bcdiv($this->capacity, 2, 0);
+        }
+
+        if (!self::isInteger($this->multiplicator)) {
+            throw new ArithmeticError('Multiplicator is not an integer');
+        }
+
+        if (!self::isInteger($this->offset)) {
+            throw new ArithmeticError('Offset is not an integer');
         }
 
         if (bccomp($this->capacity, $this->offset) <= 0) {
@@ -37,23 +48,34 @@ class BunnyHash
         $this->modInv = self::modInv($this->multiplicator, $this->capacity);
     }
 
-    public function hash(string $input): string
+    public function hash(int|string $input): string
     {
-        if (bccomp($input, '0') == -1) {
-            throw new ArithmeticError('Input cannot be negative');
-        }
-        if (bccomp($input, $this->capacity) >= 0) {
-            throw new ArithmeticError('Input is too big to fit the hash lenght');
-        }
-        return $this->encoder->encodeInt(bcmod(bcadd(bcmul($this->multiplicator, $input), $this->offset), $this->capacity));
+        return $this->encoder->encodeInt($this->permute($input));
+    }
+
+    /**
+     * Hashes into one symbol per position, e.g. to render each symbol separately or spell the hash out by name.
+     *
+     * @return list<Symbol>
+     */
+    public function hashToSymbols(int|string $input): array
+    {
+        return $this->encoder->encodeToSymbols($this->permute($input));
     }
 
     public function reverse(string $hash): string
     {
-        if (strlen($hash) != $this->encoder->getLength()) {
-            throw new ArithmeticError('Input has wrong length');
+        try {
+            $decoded = $this->encoder->decodeInt($hash);
+        } catch (InvalidInputException $exception) {
+            throw new InvalidHashException($exception->getMessage(), 0, $exception);
         }
-        return bcmod(bcmul(bcadd(bcsub($this->encoder->decodeInt($hash), $this->offset), $this->capacity), $this->modInv), $this->capacity);
+
+        if (bccomp($decoded, '0') == -1 || bccomp($decoded, $this->capacity) >= 0) {
+            throw new InvalidHashException('Hash is out of range');
+        }
+
+        return bcmod(bcmul(bcadd(bcsub($decoded, $this->offset, 0), $this->capacity, 0), $this->modInv, 0), $this->capacity, 0);
     }
 
     public function getCapacity(): string
@@ -66,13 +88,29 @@ class BunnyHash
         return $this->offset;
     }
 
+    private function permute(int|string $input): string
+    {
+        $input = (string) $input;
+
+        if (!self::isInteger($input)) {
+            throw new ArithmeticError('Input is not an integer');
+        }
+        if (bccomp($input, '0') == -1) {
+            throw new ArithmeticError('Input cannot be negative');
+        }
+        if (bccomp($input, $this->capacity) >= 0) {
+            throw new ArithmeticError('Input is too big to fit the hash lenght');
+        }
+        return bcmod(bcadd(bcmul($this->multiplicator, $input, 0), $this->offset, 0), $this->capacity, 0);
+    }
+
     private static function modInv(string $number, string $modulus): string
     {
         $m0 = $modulus;
         $x0 = '0';
         $x1 = '1';
 
-        if (bcmod($number, $modulus) == '0') {
+        if (bcmod($number, $modulus, 0) == '0') {
             throw new ArithmeticError('Number is divisible by modulus');
         }
 
@@ -80,16 +118,16 @@ class BunnyHash
             $q = bcdiv($number, $modulus, 0);
 
             $temp = $modulus;
-            $modulus = bcmod($number, $modulus);
+            $modulus = bcmod($number, $modulus, 0);
             $number = $temp;
 
             $temp = $x0;
-            $x0 = bcsub($x1, bcmul($q, $x0));
+            $x0 = bcsub($x1, bcmul($q, $x0, 0), 0);
             $x1 = $temp;
         }
 
         if (bccomp($x1, '0') < 0) {
-            $x1 = bcadd($x1, $m0);
+            $x1 = bcadd($x1, $m0, 0);
         }
 
         return $x1;
@@ -99,9 +137,14 @@ class BunnyHash
     {
         while (bccomp($capacity, '0') == 1) {
             $temp = $capacity;
-            $capacity = bcmod($number, $capacity);
+            $capacity = bcmod($number, $capacity, 0);
             $number = $temp;
         }
         return $number;
+    }
+
+    private static function isInteger(string $value): bool
+    {
+        return preg_match('/\A-?\d+\z/', $value) === 1;
     }
 }

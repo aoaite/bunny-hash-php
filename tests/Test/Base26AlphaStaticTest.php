@@ -3,8 +3,11 @@
 namespace Tests\Unit;
 
 use Aoaite\BaseEncoders\Encoders\Base26AlphaEncoder;
+use Aoaite\BaseEncoders\Symbol;
 use Aoaite\BunnyHash\BunnyHash;
+use Aoaite\BunnyHash\Exceptions\InvalidHashException;
 use ArithmeticError;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class Base26AlphaStaticTest extends TestCase
@@ -70,5 +73,74 @@ class Base26AlphaStaticTest extends TestCase
     {
         $this->expectException(ArithmeticError::class);
         $this->prepareBunny('4', 2, null);
+    }
+
+    #[DataProvider('fractionalArguments')]
+    public function test_constructor_rejects_fractional_arguments(string $multiplicator, string $offset): void
+    {
+        $this->expectException(ArithmeticError::class);
+        $this->prepareBunny($multiplicator, 3, $offset);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function fractionalArguments(): array
+    {
+        return [
+            'multiplicator' => ['57885161.5', '0'],
+            'offset' => ['57885161', '0.5'],
+        ];
+    }
+
+    public function test_hash_rejects_fractional_input(): void
+    {
+        $this->prepareBunny('57885161', 6, '0');
+        $this->expectException(ArithmeticError::class);
+        $this->bunny->hash('26.9');
+    }
+
+    public function test_reverse_rejects_hash_the_encoder_cannot_decode(): void
+    {
+        $this->prepareBunny('57885161', 6, '0');
+        $this->expectException(InvalidHashException::class);
+        $this->bunny->reverse('wrkyja');
+    }
+
+    public function test_reverse_errors_stay_catchable_as_arithmetic_errors(): void
+    {
+        $this->prepareBunny('57885161', 6, '0');
+        $this->expectException(ArithmeticError::class);
+        $this->bunny->reverse('WRKYJ');
+    }
+
+    public function test_ignores_global_bcmath_scale(): void
+    {
+        $previousScale = bcscale(4);
+
+        try {
+            $this->prepareBunny('57885161', 6, '0');
+            $hash = $this->bunny->hash(26);
+            $id = $this->bunny->reverse('WRKYJA');
+        } finally {
+            bcscale($previousScale);
+        }
+
+        $this->assertSame('WRKYJA', $hash);
+        $this->assertSame('26', $id);
+    }
+
+    public function test_hashes_to_symbols_spelling_out_the_hash(): void
+    {
+        $this->prepareBunny('57885161', 6, '0');
+
+        $this->assertEquals([
+            new Symbol('W', 'Whiskey'),
+            new Symbol('R', 'Romeo'),
+            new Symbol('K', 'Kilo'),
+            new Symbol('Y', 'Yankee'),
+            new Symbol('J', 'Juliett'),
+            new Symbol('A', 'Alfa'),
+        ], $this->bunny->hashToSymbols(26));
     }
 }
