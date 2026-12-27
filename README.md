@@ -36,24 +36,12 @@ for PHP.
 
 You need PHP 8.0 or later with the `bcmath` extension.
 
-BunnyHash writes its codes with a second package,
-[Base Encoders](https://github.com/aoaite/base-encoders-php). Tell Composer
-where both are, in your project's `composer.json`:
-
-```json
-{
-    "repositories": [
-        { "type": "vcs", "url": "https://github.com/aoaite/bunny-hash-php" },
-        { "type": "vcs", "url": "https://github.com/aoaite/base-encoders-php" }
-    ]
-}
-```
-
-Then:
-
 ```bash
-composer require aoaite/bunny-hash-php:^1.1
+composer require aoaite/bunny-hash-php
 ```
+
+This also installs [Base Encoders](https://github.com/aoaite/base-encoders-php),
+the package BunnyHash writes its codes with.
 
 ## Use
 
