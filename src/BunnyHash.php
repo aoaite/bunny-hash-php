@@ -17,12 +17,12 @@ class BunnyHash
     {
         $this->capacity = $encoder->getCapacity();
 
-        if ($this->offset == null) {
+        if ($this->offset === null) {
             $this->offset = bcdiv($this->capacity, 2, 0);
         }
 
         if (!self::isInteger($this->multiplicator)) {
-            throw new ArithmeticError('Multiplicator is not an integer');
+            throw new ArithmeticError('Multiplier is not an integer');
         }
 
         if (!self::isInteger($this->offset)) {
@@ -30,7 +30,7 @@ class BunnyHash
         }
 
         if (bccomp($this->capacity, $this->offset) <= 0) {
-            throw new ArithmeticError('Offset is bigger than or equal capacity');
+            throw new ArithmeticError('Offset is bigger than or equal to the capacity');
         }
 
         if (bccomp($this->offset, '0') == -1) {
@@ -38,11 +38,11 @@ class BunnyHash
         }
 
         if (bccomp($this->multiplicator, '0') == -1) {
-            throw new ArithmeticError('Multiplicator is negative');
+            throw new ArithmeticError('Multiplier is negative');
         }
 
         if (bccomp(self::gcd($this->multiplicator, $this->capacity), '1') != 0) {
-            throw new ArithmeticError('Multipicator must be coprime to capacity');
+            throw new ArithmeticError('Multiplier must be coprime to the capacity');
         }
 
         $this->modInv = self::modInv($this->multiplicator, $this->capacity);
@@ -99,7 +99,7 @@ class BunnyHash
             throw new ArithmeticError('Input cannot be negative');
         }
         if (bccomp($input, $this->capacity) >= 0) {
-            throw new ArithmeticError('Input is too big to fit the hash lenght');
+            throw new ArithmeticError('Input is too big to fit the hash length');
         }
         return bcmod(bcadd(bcmul($this->multiplicator, $input, 0), $this->offset, 0), $this->capacity, 0);
     }

@@ -69,10 +69,49 @@ class Base26AlphaStaticTest extends TestCase
         $this->prepareBunny('961748941', 2, '-1');
     }
 
-    public function test_wrong_gcd_exceptions(): void
+    public function test_constructor_rejects_an_offset_equal_to_the_capacity(): void
     {
         $this->expectException(ArithmeticError::class);
-        $this->prepareBunny('4', 2, null);
+        $this->expectExceptionMessage('Offset is bigger than or equal to the capacity');
+        $this->prepareBunny('961748941', 2, '676');
+    }
+
+    public function test_constructor_rejects_an_empty_offset_instead_of_choosing_one(): void
+    {
+        $this->expectException(ArithmeticError::class);
+        $this->expectExceptionMessage('Offset is not an integer');
+        $this->prepareBunny('961748941', 2, '');
+    }
+
+    public function test_constructor_rejects_a_negative_multiplier(): void
+    {
+        $this->expectException(ArithmeticError::class);
+        $this->expectExceptionMessage('Multiplier is negative');
+        $this->prepareBunny('-961748941', 2, '0');
+    }
+
+    /**
+     * The message matters: without the check the constructor ends in a DivisionByZeroError, an ArithmeticError as well.
+     */
+    #[DataProvider('multipliersSharingADivisorWithTheCapacity')]
+    public function test_constructor_rejects_a_multiplier_sharing_a_divisor_with_the_capacity(string $multiplier): void
+    {
+        $this->expectException(ArithmeticError::class);
+        $this->expectExceptionMessage('Multiplier must be coprime to the capacity');
+        $this->prepareBunny($multiplier, 2, null);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function multipliersSharingADivisorWithTheCapacity(): array
+    {
+        return [
+            'divisible by 2' => ['4'],
+            'divisible by 13' => ['39'],
+            'the capacity itself' => ['676'],
+            'zero' => ['0'],
+        ];
     }
 
     #[DataProvider('fractionalArguments')]
