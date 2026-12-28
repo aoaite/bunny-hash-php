@@ -58,7 +58,9 @@ $bunny->reverse('93RGHW'); // '4385943'
 The two numbers are your application's own. The first is the **multiplier**,
 the second the **offset**; [choose your own](#choose-your-numbers) rather than
 these. They are strings because they may be larger than PHP's integers, and
-`reverse()` returns a string for the same reason.
+`reverse()` returns a string for the same reason. Give `hash()` an integer or a
+string of digits, never a float: PHP itself cuts `5.5` to 5 before BunnyHash sees
+it, with no more than a deprecation notice, and you get the code of 5.
 
 The encoder decides what a code looks like and how long it is. This one uses
 letters and digits without look-alikes such as `0` and `O`, and reads small
@@ -121,7 +123,8 @@ What to know about each:
   codes simply count up.
 - **The offset** moves every code by the same amount, and must be below the
   capacity. Without one it is `'0'`, and the number 0 becomes `222222`. With
-  `null` it is half the capacity.
+  `null` it is half the capacity. An empty string is refused, so that a setting
+  you forgot is noticed before the first code is given out.
 
 The example uses PHP's integers, which is enough for up to 13 symbols of
 `Base28UnambiguousEncoder`.
@@ -176,7 +179,7 @@ formed and belong to no order. So is the check of who may see it.
 | Thrown | When |
 |---|---|
 | `InvalidHashException` | `reverse()` gets a code of the wrong length or with a character outside the alphabet |
-| `ArithmeticError` | `hash()` gets a number that is negative, not whole or not below the capacity; or the multiplier or the offset can't be used |
+| `ArithmeticError` | `hash()` gets a number that is negative or not below the capacity, or a string that is not a whole number, such as `'5.5'`; or the multiplier or the offset can't be used |
 
 `ArithmeticError` is one of PHP's own errors, and `InvalidHashException` extends
 it. Neither is an `Exception`, so `catch (Exception)` doesn't catch them.
@@ -184,9 +187,11 @@ it. Neither is an `Exception`, so `catch (Exception)` doesn't catch them.
 ## What it does not do
 
 - **It does not keep anything secret.** Whoever has the codes of two numbers in
-  a row can work out the multiplier, and from then on how many numbers lie
-  between any two codes. A code must never be the only thing that protects a
-  page: check who is asking, as you would with the plain number.
+  a row, say from two orders placed one right after the other, can work out the
+  code of the next number, and of every one after it, and so go through all your
+  orders. They can also tell how many numbers lie between any two codes. A code
+  must never be the only thing that protects a page: check who is asking, as you
+  would with the plain number.
 - **It does not notice typing mistakes.** There is no check digit. `93RGHY`
   instead of `93RGHW` is the valid code of 162367369. In practice such a number
   mostly belongs to no record, as long as far fewer numbers are in use than fit.
@@ -211,8 +216,9 @@ writes the result in its alphabet.
 
 Codes made with 1.0 stay the same. `reverse()` now refuses what 1.0 misread: a
 small letter given to `Base26AlphaEncoder`, for example, led to a wrong number
-and is now an `InvalidHashException`. Numbers that are not whole are refused as
-well.
+and is now an `InvalidHashException`. Strings that are not whole numbers, such as
+`'5.5'`, and an empty offset are refused as well. The [changelog](CHANGELOG.md)
+lists every change.
 
 ## Licence
 
