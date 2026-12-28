@@ -12,8 +12,8 @@
     ],
     "type": "library",
     "require": {
-        "php": "^8.0",
-        "ext-bcmath": "^8.0",
+        "php": "^8.4",
+        "ext-bcmath": "^8.4",
         "aoaite/base-encoders-php": "^1.1"
     },
     "require-dev": {

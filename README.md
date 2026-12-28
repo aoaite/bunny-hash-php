@@ -34,7 +34,7 @@ for PHP.
 
 ## Install
 
-You need PHP 8.0 or later with the `bcmath` extension.
+You need PHP 8.4 or later with the `bcmath` extension.
 
 ```bash
 composer require aoaite/bunny-hash-php

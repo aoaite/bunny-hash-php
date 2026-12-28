@@ -19,6 +19,7 @@ To be released as 1.1.0. Codes made with 1.0 stay the same.
 
 ### Changed
 
+- Requires PHP 8.4 or later. On an older PHP, Composer keeps installing 1.0.
 - Requires `aoaite/base-encoders-php` 1.1 or later, which brings five more
   encoders.
 - The messages of the errors are spelled correctly and say "Multiplier", as the
