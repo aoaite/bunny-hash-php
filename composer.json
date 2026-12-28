@@ -20,19 +20,12 @@
         {
             "name": "Dauren Bakimbayev",
             "email": "me@dbak.ch",
-            "homepage": "https://dbak.ch",
             "role": "Developer"
         },
         {
             "name": "Cedric Riechers",
             "email": "cedric.riechers@web.de",
             "role": "Developer"
-        }
-    ],
-    "funding": [
-        {
-            "type": "other",
-            "url": "https://dbak.ch/funding"
         }
     ],
     "minimum-stability": "stable"
