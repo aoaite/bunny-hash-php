@@ -1,0 +1,6 @@
+# What an install gets: the package without its tests. An archive of a tag
+# (git archive, and the downloads Composer takes from GitHub) leaves them out.
+/.gitattributes     export-ignore
+/.gitignore         export-ignore
+/phpunit.xml        export-ignore
+/tests              export-ignore
