@@ -17,6 +17,7 @@
         "aoaite/base-encoders-php": "^1.1"
     },
     "require-dev": {
+        "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^10"
     },
     "license": "MIT",
@@ -24,6 +25,12 @@
         "psr-4": {
             "Aoaite\\BunnyHash\\": "src/"
         }
+    },
+    "scripts": {
+        "analyse": [
+            "phpstan analyse",
+            "phpstan analyse --configuration=tests/phpstan.neon"
+        ]
     },
     "authors": [
         {

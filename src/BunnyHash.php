@@ -10,24 +10,33 @@ use ArithmeticError;
 
 class BunnyHash
 {
+    /** @var numeric-string */
+    protected string $multiplicator;
+    /** @var numeric-string */
+    protected string $offset;
+    /** @var numeric-string */
     protected string $capacity;
+    /** @var numeric-string */
     protected string $modInv;
 
-    function __construct(protected string $multiplicator, protected FixedLenghtEncoder $encoder, protected ?string $offset = '0')
+    public function __construct(string $multiplicator, protected FixedLenghtEncoder $encoder, ?string $offset = '0')
     {
         $this->capacity = $encoder->getCapacity();
 
-        if ($this->offset === null) {
-            $this->offset = bcdiv($this->capacity, 2, 0);
+        if ($offset === null) {
+            $offset = bcdiv($this->capacity, '2', 0);
         }
 
-        if (!self::isInteger($this->multiplicator)) {
+        if (!self::isInteger($multiplicator)) {
             throw new ArithmeticError('Multiplier is not an integer');
         }
 
-        if (!self::isInteger($this->offset)) {
+        if (!self::isInteger($offset)) {
             throw new ArithmeticError('Offset is not an integer');
         }
+
+        $this->multiplicator = $multiplicator;
+        $this->offset = $offset;
 
         if (bccomp($this->capacity, $this->offset) <= 0) {
             throw new ArithmeticError('Offset is bigger than or equal to the capacity');
@@ -63,6 +72,9 @@ class BunnyHash
         return $this->encoder->encodeToSymbols($this->permute($input));
     }
 
+    /**
+     * @return numeric-string
+     */
     public function reverse(string $hash): string
     {
         try {
@@ -78,16 +90,25 @@ class BunnyHash
         return bcmod(bcmul(bcadd(bcsub($decoded, $this->offset, 0), $this->capacity, 0), $this->modInv, 0), $this->capacity, 0);
     }
 
+    /**
+     * @return numeric-string
+     */
     public function getCapacity(): string
     {
         return $this->capacity;
     }
 
+    /**
+     * @return numeric-string
+     */
     public function getOffset(): string
     {
         return $this->offset;
     }
 
+    /**
+     * @return numeric-string
+     */
     private function permute(int|string $input): string
     {
         $input = (string) $input;
@@ -104,6 +125,11 @@ class BunnyHash
         return bcmod(bcadd(bcmul($this->multiplicator, $input, 0), $this->offset, 0), $this->capacity, 0);
     }
 
+    /**
+     * @param numeric-string $number
+     * @param numeric-string $modulus
+     * @return numeric-string
+     */
     private static function modInv(string $number, string $modulus): string
     {
         $m0 = $modulus;
@@ -133,6 +159,11 @@ class BunnyHash
         return $x1;
     }
 
+    /**
+     * @param numeric-string $number
+     * @param numeric-string $capacity
+     * @return numeric-string
+     */
     private static function gcd(string $number, string $capacity): string
     {
         while (bccomp($capacity, '0') == 1) {
@@ -143,6 +174,9 @@ class BunnyHash
         return $number;
     }
 
+    /**
+     * @phpstan-assert-if-true numeric-string $value
+     */
     private static function isInteger(string $value): bool
     {
         return preg_match('/\A-?\d+\z/', $value) === 1;

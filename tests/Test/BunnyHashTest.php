@@ -40,7 +40,7 @@ class BunnyHashTest extends TestCase
 
             public function decodeInt(string $input): string
             {
-                return $input;
+                return (string) (int) $input;
             }
 
             public function getBase(): int

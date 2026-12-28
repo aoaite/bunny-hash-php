@@ -1,0 +1,9 @@
+includes:
+    - ../phpstan.neon
+
+parameters:
+    # What PHPUnit 10 needs.
+    phpVersion: 80100
+
+    paths!:
+        - .

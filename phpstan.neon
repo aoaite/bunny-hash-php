@@ -1,0 +1,12 @@
+parameters:
+    # The highest level, written as its number: "max" would rise unseen with an
+    # upgrade of PHPStan. No baseline either: it would quietly admit again what
+    # the analysis is there to catch.
+    level: 10
+
+    # The oldest PHP that composer.json promises. The tests can't run on it, as
+    # PHPUnit 10 needs 8.1; tests/phpstan.neon analyses them.
+    phpVersion: 80000
+
+    paths:
+        - src

@@ -23,6 +23,10 @@ To be released as 1.1.0. Codes made with 1.0 stay the same.
   encoders.
 - The messages of the errors are spelled correctly and say "Multiplier", as the
   README does. The constructor's parameter is still named `$multiplicator`.
+- `reverse()`, `getCapacity()` and `getOffset()` are described as returning numeric
+  strings, for projects that are analysed with PHPStan.
+- The protected property `$offset` is declared `string` instead of `?string`. This
+  matters only to a class that extends `BunnyHash` and declares it again.
 - An installed package no longer contains the tests.
 
 ### Fixed
