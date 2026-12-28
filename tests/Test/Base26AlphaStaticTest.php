@@ -37,6 +37,20 @@ class Base26AlphaStaticTest extends TestCase
         }
     }
 
+    /**
+     * The inverse of the multiplier comes out negative first for some multipliers only, so one or two would not do.
+     */
+    public function test_every_multiplier_leads_back(): void
+    {
+        foreach ([1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25] as $multiplier) {
+            $this->prepareBunny((string) $multiplier, 1, '5');
+
+            for ($i = 0; $i < 26; $i++) {
+                $this->assertSame((string) $i, $this->bunny->reverse($this->bunny->hash($i)), "Multiplier $multiplier");
+            }
+        }
+    }
+
     public function test_auto_offset(): void
     {
         $this->prepareBunny('57885161', 4, null);
