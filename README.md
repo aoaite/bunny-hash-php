@@ -110,6 +110,7 @@ What to know about each:
 
   | Encoder | The multiplier can't be divided by |
   |---|---|
+  | `Base25NoVowelsEncoder` | 5 |
   | `Base26AlphaEncoder` | 2, 13 |
   | `Base28UnambiguousEncoder` | 2, 7 |
   | `Base31UnambiguousEncoder` | 31 |
