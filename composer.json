@@ -1,6 +1,6 @@
 {
     "name": "aoaite/bunny-hash-php",
-    "description": "PHP implementation of BunnyHash by MrDroetsch. BunnyHash is an inverse permutation algorithm.",
+    "description": "Turns whole numbers, such as ids, into short codes of a fixed length that people can read, say and type, and back. BunnyHash by MrDroetsch, for PHP.",
     "keywords": [
         "bunny-hash",
         "id",
