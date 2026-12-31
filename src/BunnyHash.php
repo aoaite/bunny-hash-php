@@ -7,6 +7,7 @@ use Aoaite\BaseEncoders\FixedLenghtEncoder;
 use Aoaite\BaseEncoders\Symbol;
 use Aoaite\BunnyHash\Exceptions\InvalidHashException;
 use ArithmeticError;
+use SensitiveParameter;
 
 class BunnyHash
 {
@@ -19,8 +20,15 @@ class BunnyHash
     /** @var numeric-string */
     protected string $modInv;
 
-    public function __construct(string $multiplicator, protected FixedLenghtEncoder $encoder, ?string $offset = '0')
-    {
+    /**
+     * The multiplier and the offset are an application's own numbers: PHP leaves them out of the stack trace of an error
+     * thrown here, so a wrong setting does not carry them into a log.
+     */
+    public function __construct(
+        #[SensitiveParameter] string $multiplicator,
+        protected FixedLenghtEncoder $encoder,
+        #[SensitiveParameter] ?string $offset = '0',
+    ) {
         $this->capacity = $encoder->getCapacity();
 
         if ($offset === null) {

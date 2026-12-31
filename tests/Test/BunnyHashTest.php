@@ -6,8 +6,10 @@ use Aoaite\BaseEncoders\Encoders\Base28UnambiguousEncoder;
 use Aoaite\BaseEncoders\FixedLenghtEncoder;
 use Aoaite\BunnyHash\BunnyHash;
 use Aoaite\BunnyHash\Exceptions\InvalidHashException;
+use ArithmeticError;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use SensitiveParameterValue;
 
 class BunnyHashTest extends TestCase
 {
@@ -34,6 +36,31 @@ class BunnyHashTest extends TestCase
             'a mistyped code' => [true, '162367369', '93RGHY'],
             'small letters' => [false, '4385943', '93rghw'],
         ];
+    }
+
+    /**
+     * A wrong setting stops an application as it starts, and what it logs then must hold neither number. The multiplier
+     * here can be divided by 2, which the capacity can be as well.
+     */
+    public function test_a_stack_trace_holds_neither_the_multiplier_nor_the_offset(): void
+    {
+        $arguments = [];
+        $leftOutBefore = ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            new BunnyHash('318211274', new Base28UnambiguousEncoder(6), '97351842');
+        } catch (ArithmeticError $error) {
+            $arguments = $error->getTrace()[0]['args'] ?? [];
+        } finally {
+            if ($leftOutBefore !== false) {
+                ini_set('zend.exception_ignore_args', $leftOutBefore);
+            }
+        }
+
+        $this->assertCount(3, $arguments, 'The multiplier was accepted, or the trace lists no arguments');
+        $this->assertInstanceOf(SensitiveParameterValue::class, $arguments[0]);
+        $this->assertInstanceOf(Base28UnambiguousEncoder::class, $arguments[1]);
+        $this->assertInstanceOf(SensitiveParameterValue::class, $arguments[2]);
     }
 
     #[DataProvider('outOfRangeValues')]

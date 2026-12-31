@@ -23,6 +23,9 @@ To be released as 1.1.0. Codes made with 1.0 stay the same.
 - Requires `aoaite/base-encoders-php` 1.1 or later, which brings six more encoders.
 - The messages of the errors are spelled correctly and say "Multiplier", as the
   README does. The constructor's parameter is still named `$multiplicator`.
+- The multiplier and the offset are left out of the stack trace of an error
+  thrown while a `BunnyHash` is made, so a wrong setting no longer carries them
+  into a log.
 - `reverse()`, `getCapacity()` and `getOffset()` are described as returning numeric
   strings, for projects that are analysed with PHPStan.
 - The protected property `$offset` is declared `string` instead of `?string`. This
